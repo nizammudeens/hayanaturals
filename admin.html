@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#263b25" />
+    <title>Order dashboard — Haya Naturals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <header class="admin-header">
+      <a class="brand" href="/">
+        <span class="brand__mark" aria-hidden="true">✳</span>
+        <span class="brand__name">HAYA <small>NATURALS</small></span>
+      </a>
+      <a class="store-link" href="/">View storefront ↗</a>
+    </header>
+
+    <main class="admin-main">
+      <section class="login-panel" id="login-panel">
+        <span class="eyebrow">HAYA NATURALS · ADMIN</span>
+        <h1>Your orders,<br /><em>all in one place.</em></h1>
+        <p>Sign in to view new orders and update their delivery status.</p>
+        <form id="login-form">
+          <label for="admin-password">Admin password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required />
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+          <button type="submit" class="button button--dark">Sign in <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+
+      <section class="dashboard" id="dashboard" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <span class="eyebrow">HAYA NATURALS · ADMIN</span>
+            <h1>Order dashboard</h1>
+            <p>New orders appear here as soon as a customer checks out.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button type="button" class="button button--light" id="refresh-orders">Refresh</button>
+            <button type="button" class="button button--light" id="sign-out">Sign out</button>
+          </div>
+        </div>
+        <div class="dashboard-summary">
+          <span class="summary-icon" aria-hidden="true">✿</span>
+          <span><strong id="order-count">0</strong><small>orders in your list</small></span>
+          <span class="summary-status" id="pending-count">0 need attention</span>
+        </div>
+        <p class="dashboard-error" id="dashboard-error" role="alert" hidden></p>
+        <div class="order-list" id="order-list"></div>
+        <div class="empty-orders" id="empty-orders" hidden>
+          <span aria-hidden="true">✿</span>
+          <h2>No orders just yet.</h2>
+          <p>New customer orders will show up here.</p>
+        </div>
+      </section>
+    </main>
+    <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

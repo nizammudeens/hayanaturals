@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f2e7" />
+    <meta
+      name="description"
+      content="Meet Haya Naturals — thoughtful herbal hair and skin care, made for your everyday ritual."
+    />
+    <title>Haya Naturals — A little more nature, every day</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement">
+      <span class="announcement__sparkle">✳</span>
+      Small-batch care, rooted in nature
+      <span class="announcement__sparkle">✳</span>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Haya Naturals home">
+        <span class="brand__mark" aria-hidden="true">✳</span>
+        <span class="brand__name">HAYA <small>NATURALS</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#shop">Shop all</a>
+        <a href="#our-story">Our story</a>
+        <a href="#care">Our promise</a>
+      </nav>
+      <button class="cart-button" id="open-cart" type="button" aria-label="Open shopping bag">
+        <span class="cart-button__label">Your bag</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__copy">
+          <span class="eyebrow"><span class="eyebrow__line"></span> HAYA NATURALS · MADE WITH CARE</span>
+          <h1>A little more<br />nature, <em>every day.</em></h1>
+          <p>
+            Meet your new feel-good ritual. Thoughtful herbal care for happy hair
+            and naturally glowing skin.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--dark" href="#shop">Find your ritual <span aria-hidden="true">↗</span></a>
+            <span class="hero__note">Simple ingredients. Everyday goodness.</span>
+          </div>
+          <div class="hero__proof">
+            <span class="proof-icon" aria-hidden="true">❋</span>
+            <span><strong>Made for your everyday</strong><small>Nature-inspired care, made simple</small></span>
+          </div>
+        </div>
+        <div class="hero__art">
+          <div class="hero__image-wrap">
+            <img src="assets/bloom-oil.png" alt="Haya Naturals Bloom herbal hair oil with hibiscus" />
+          </div>
+          <div class="hero__sticker"><span>ROOTED IN<br />NATURE</span><b>✳</b></div>
+          <span class="hero__leaf hero__leaf--one" aria-hidden="true">❧</span>
+          <span class="hero__leaf hero__leaf--two" aria-hidden="true">❧</span>
+        </div>
+        <div class="hero__bottom">
+          <span>HERBAL HAIR & SKIN CARE</span>
+          <span class="hero__bottom-center">Made for your little moments of care</span>
+          <a href="#shop">EXPLORE THE COLLECTION ↓</a>
+        </div>
+      </section>
+
+      <section class="collection section-shell" id="shop">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow"><span class="eyebrow__line"></span> THE HAYA COLLECTION</span>
+            <h2>Your ritual, <em>your way.</em></h2>
+          </div>
+          <p>Herbal favourites for the days you want to give your hair and skin a little extra love.</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter products">
+          <button class="filter-chip is-active" data-filter="all" type="button">Everything <span>07</span></button>
+          <button class="filter-chip" data-filter="hair-oil" type="button">Hair oils</button>
+          <button class="filter-chip" data-filter="face-pack" type="button">Face packs</button>
+          <button class="filter-chip" data-filter="hair-pack" type="button">Hair packs</button>
+          <span class="filter-row__note">Small rituals, lovely results <span aria-hidden="true">✳</span></span>
+        </div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="story" id="our-story">
+        <div class="story__image">
+          <img src="assets/pure-glow-face-pack.png" alt="Haya Naturals Pure Glow herbal face pack" loading="lazy" />
+          <span class="story__caption">A little goodness, gathered from nature</span>
+        </div>
+        <div class="story__copy">
+          <span class="eyebrow"><span class="eyebrow__line"></span> A GENTLER KIND OF CARE</span>
+          <h2>Care that feels<br />like <em>coming home.</em></h2>
+          <p>
+            At Haya Naturals, we believe the best care fits into real life.
+            So we bring together the comfort of familiar botanicals and simple
+            routines that feel good to come back to.
+          </p>
+          <a class="text-link" href="#care">A little about our promise <span aria-hidden="true">↗</span></a>
+          <span class="story__flower" aria-hidden="true">✿</span>
+        </div>
+      </section>
+
+      <section class="care section-shell" id="care">
+        <div class="care__intro">
+          <span class="eyebrow"><span class="eyebrow__line"></span> THE HAYA WAY</span>
+          <h2>Good care,<br /><em>kept simple.</em></h2>
+        </div>
+        <div class="care-point">
+          <span class="care-point__icon" aria-hidden="true">❋</span>
+          <h3>Inspired by nature</h3>
+          <p>Herbal care inspired by the plants and rituals we know and love.</p>
+        </div>
+        <div class="care-point">
+          <span class="care-point__icon" aria-hidden="true">♡</span>
+          <h3>Made for real routines</h3>
+          <p>Easy-to-love essentials for a little everyday self-care.</p>
+        </div>
+        <div class="care-point">
+          <span class="care-point__icon" aria-hidden="true">✳</span>
+          <h3>Here for your questions</h3>
+          <p>Order directly and get in touch with us for delivery details.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-top">
+        <a class="brand brand--footer" href="#" aria-label="Haya Naturals home">
+          <span class="brand__mark" aria-hidden="true">✳</span>
+          <span class="brand__name">HAYA <small>NATURALS</small></span>
+        </a>
+        <p>A little more nature, every day.</p>
+        <div class="footer-links">
+          <a id="footer-email" href="mailto:mrsmooth4455@gmail.com">Email us</a>
+          <a id="footer-instagram" href="https://instagram.com/haya.naturals" target="_blank" rel="noreferrer">Instagram ↗</a>
+          <a class="footer-admin-link" href="/admin">Admin dashboard ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> Haya Naturals. Made with care.</span>
+        <span>Orders are sent directly to our team. Delivery details are confirmed after checkout.</span>
+      </div>
+    </footer>
+
+    <div class="cart-backdrop" id="cart-backdrop" hidden></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag" aria-hidden="true">
+      <div class="cart-drawer__header">
+        <div><span class="eyebrow">YOUR HAYA BAG</span><h2>A lovely choice.</h2></div>
+        <button class="icon-button" id="close-cart" type="button" aria-label="Close shopping bag">×</button>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-empty" id="cart-empty">
+        <span aria-hidden="true">✿</span>
+        <h3>Your bag is taking a little break.</h3>
+        <p>Pick a favourite and we’ll keep it safe here.</p>
+        <button class="button button--dark" id="continue-shopping" type="button">Explore the collection</button>
+      </div>
+      <div class="cart-drawer__footer" id="cart-footer" hidden>
+        <div class="cart-total"><span>Subtotal</span><strong id="cart-total">₹0</strong></div>
+        <p>Your order goes straight to our team. Delivery details are confirmed after checkout.</p>
+        <button class="button button--dark button--full" id="checkout-button" type="button">Continue to order <span aria-hidden="true">↗</span></button>
+      </div>
+    </aside>
+
+    <dialog class="order-dialog" id="order-dialog">
+      <form class="order-form" id="order-form">
+        <button class="icon-button order-dialog__close" id="close-order" type="button" aria-label="Close order form">×</button>
+        <span class="eyebrow"><span class="eyebrow__line"></span> ALMOST YOURS</span>
+        <h2>Where shall we<br /><em>send the good stuff?</em></h2>
+        <p class="order-form__hint">Add your details and send your order straight to our team.</p>
+        <p class="order-error" id="order-error" role="alert" hidden></p>
+        <label>Your name<input name="name" autocomplete="name" required placeholder="Name" /></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" required placeholder="For delivery updates" /></label>
+        <label>Delivery address<textarea name="address" autocomplete="street-address" rows="2" required placeholder="House, street, city, PIN code"></textarea></label>
+        <div class="order-total"><span>Order subtotal</span><strong id="order-total">₹0</strong></div>
+        <div class="order-actions">
+          <button class="button button--dark button--full" id="place-order" type="submit">Place order <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="order-form__fine">Your order is sent directly to Haya Naturals. Our team will contact you about delivery.</p>
+      </form>
+      <div class="order-success" id="order-success" hidden>
+        <span aria-hidden="true">✿</span>
+        <span class="eyebrow">ORDER RECEIVED</span>
+        <h2>Your order is<br /><em>in good hands.</em></h2>
+        <p id="order-success-message"></p>
+        <button class="button button--dark" id="close-success" type="button">Continue browsing</button>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "haya-naturals-storefront",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Haya Naturals storefront with order management",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}
