@@ -11,7 +11,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: ADMIN_EMAIL
-        value: mrsmooth4455@gmail.com
+        value: hasanhafsah4@gmail.com
       - key: DATA_DIR
         value: /var/data
       - key: ADMIN_PASSWORD

@@ -1,7 +1,7 @@
-const STORE_EMAIL = "mrsmooth4455@gmail.com";
+const STORE_EMAIL = "hasanhafsah4@gmail.com";
 const INSTAGRAM_USERNAME = "haya.naturals";
 
-const products = [
+let products = [
   { id: "bloom-oil", name: "Bloom", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/bloom-oil.png", note: "Nourish · Soften · Shine" },
   { id: "herbal-harmony", name: "Herbal Harmony", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/herbal-harmony-oil.png", note: "Balance · Nourish · Protect" },
   { id: "root-revival", name: "Root Revival", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/root-revival-oil.png", note: "Strengthen · Nourish · Revive" },
@@ -12,6 +12,13 @@ const products = [
 ];
 
 const formatPrice = (amount) => `₹${amount.toLocaleString("en-IN")}`;
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+})[character]);
 const grid = document.querySelector("#product-grid");
 const cartDrawer = document.querySelector("#cart-drawer");
 const cartBackdrop = document.querySelector("#cart-backdrop");
@@ -57,14 +64,14 @@ function renderProducts() {
   grid.innerHTML = visibleProducts.map((product) => `
     <article class="product-card">
       <div class="product-card__image">
-        <img src="${product.image}" alt="Haya Naturals ${product.name} ${product.type}" loading="lazy" />
-        <span class="product-card__tag">${product.type} · ${product.size}</span>
-        <button class="quick-add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to bag">+</button>
+        <img src="${escapeHtml(product.image)}" alt="Haya Naturals ${escapeHtml(product.name)} ${escapeHtml(product.type)}" loading="lazy" />
+        <span class="product-card__tag">${escapeHtml(product.type)} · ${escapeHtml(product.size)}</span>
+        <button class="quick-add" type="button" data-add="${escapeHtml(product.id)}" aria-label="Add ${escapeHtml(product.name)} to bag">+</button>
       </div>
       <div class="product-card__info">
         <div>
-          <h3 class="product-card__name">${product.name}</h3>
-          <span class="product-card__type">${product.note}</span>
+          <h3 class="product-card__name">${escapeHtml(product.name)}</h3>
+          <span class="product-card__type">${escapeHtml(product.note)}</span>
         </div>
         <span class="product-card__price">${formatPrice(product.price)}</span>
       </div>
@@ -88,14 +95,14 @@ function renderCart() {
   document.querySelector("#cart-count").textContent = count;
   cartItems.innerHTML = lines.map(({ product, quantity }) => `
     <div class="cart-item">
-      <img src="${product.image}" alt="" />
+      <img src="${escapeHtml(product.image)}" alt="" />
       <div>
-        <h3>${product.name}</h3>
-        <span class="cart-item__price">${formatPrice(product.price)} · ${product.size}</span>
-        <div class="quantity-control" aria-label="Quantity for ${product.name}">
-          <button type="button" data-change="${product.id}" data-delta="-1" aria-label="Remove one ${product.name}">−</button>
+        <h3>${escapeHtml(product.name)}</h3>
+        <span class="cart-item__price">${formatPrice(product.price)} · ${escapeHtml(product.size)}</span>
+        <div class="quantity-control" aria-label="Quantity for ${escapeHtml(product.name)}">
+          <button type="button" data-change="${escapeHtml(product.id)}" data-delta="-1" aria-label="Remove one ${escapeHtml(product.name)}">−</button>
           <span>${quantity}</span>
-          <button type="button" data-change="${product.id}" data-delta="1" aria-label="Add one ${product.name}">+</button>
+          <button type="button" data-change="${escapeHtml(product.id)}" data-delta="1" aria-label="Add one ${escapeHtml(product.name)}">+</button>
         </div>
       </div>
       <span class="cart-item__subtotal">${formatPrice(product.price * quantity)}</span>
@@ -142,6 +149,23 @@ document.querySelector("#footer-email").href = `mailto:${STORE_EMAIL}`;
 document.querySelector("#footer-instagram").href = `https://instagram.com/${INSTAGRAM_USERNAME}`;
 renderProducts();
 renderCart();
+
+async function loadProducts() {
+  try {
+    const response = await fetch("/api/products");
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Product updates could not be loaded.");
+    if (!Array.isArray(result.products)) throw new Error("The product list from the server is invalid.");
+    products = result.products;
+    renderProducts();
+    renderCart();
+  } catch (error) {
+    console.error("Could not load products from the store.", error);
+    showToast(error.message || "Product updates could not be loaded.");
+  }
+}
+
+loadProducts();
 
 document.querySelectorAll(".filter-chip").forEach((button) => {
   button.addEventListener("click", () => {

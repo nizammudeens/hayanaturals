@@ -50,13 +50,63 @@
           <span><strong id="order-count">0</strong><small>orders in your list</small></span>
           <span class="summary-status" id="pending-count">0 need attention</span>
         </div>
+        <section class="product-section" aria-labelledby="product-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">YOUR STORE</span>
+              <h2 id="product-heading">Products</h2>
+              <p>Add products or update names, prices, and pictures shown in your store.</p>
+            </div>
+            <button type="button" class="button button--dark" id="show-add-product">+ Add product</button>
+          </div>
+          <form class="add-product-form" id="add-product-form" hidden>
+            <div class="add-product-form__fields">
+              <label>Product name
+                <input name="name" maxlength="80" required />
+              </label>
+              <label>Product type
+                <input name="type" maxlength="80" placeholder="Hair oil" required />
+              </label>
+              <label>Category
+                <select name="category" required>
+                  <option value="hair-oil">Hair oil</option>
+                  <option value="face-pack">Face pack</option>
+                  <option value="hair-pack">Hair pack</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Price (₹)
+                <input name="price" type="number" min="1" max="1000000" step="1" required />
+              </label>
+              <label>Size
+                <input name="size" maxlength="40" placeholder="100 ml" required />
+              </label>
+              <label>Product note
+                <input name="note" maxlength="120" placeholder="Nourish · Soften · Shine" required />
+              </label>
+              <label>Product picture
+                <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required />
+                <small>PNG, JPEG, or WebP; up to 4 MB</small>
+              </label>
+            </div>
+            <div class="add-product-form__actions">
+              <button type="button" class="button button--light" id="cancel-add-product">Cancel</button>
+              <button type="submit" class="button button--dark">Add product</button>
+            </div>
+          </form>
+          <p class="dashboard-error" id="products-error" role="alert" hidden></p>
+          <div class="product-list" id="product-list"></div>
+        </section>
         <p class="dashboard-error" id="dashboard-error" role="alert" hidden></p>
-        <div class="order-list" id="order-list"></div>
-        <div class="empty-orders" id="empty-orders" hidden>
-          <span aria-hidden="true">✿</span>
-          <h2>No orders just yet.</h2>
-          <p>New customer orders will show up here.</p>
-        </div>
+        <section class="orders-section" aria-labelledby="orders-heading">
+          <h2 id="orders-heading">Customer orders</h2>
+          <div class="order-list" id="order-list"></div>
+          <div class="empty-orders" id="empty-orders" hidden>
+            <span aria-hidden="true">✿</span>
+            <h2>No orders just yet.</h2>
+            <p>New customer orders will show up here.</p>
+          </div>
+        </section>
       </section>
     </main>
     <div class="admin-toast" id="admin-toast" role="status" aria-live="polite"></div>

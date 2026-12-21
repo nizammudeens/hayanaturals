@@ -22,28 +22,32 @@ function loadEnvironment() {
 loadEnvironment();
 
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "mrsmooth4455@gmail.com";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "hasanhafsah4@gmail.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "";
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, "data"));
 const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+const PRODUCTS_FILE = path.join(DATA_DIR, "products.json");
+const PRODUCT_IMAGES_DIR = path.join(DATA_DIR, "product-images");
 const SESSION_COOKIE = "haya_admin_session";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 64 * 1024;
+const MAX_PRODUCT_IMAGE_BYTES = 4 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const ORDER_STATUSES = new Set(["pending", "processing", "shipped", "delivered", "cancelled"]);
-const products = [
-  { id: "bloom-oil", name: "Bloom", type: "Hair oil", price: 199 },
-  { id: "herbal-harmony", name: "Herbal Harmony", type: "Hair oil", price: 199 },
-  { id: "root-revival", name: "Root Revival", type: "Hair oil", price: 199 },
-  { id: "pure-glow", name: "Pure Glow", type: "Herbal face pack", price: 185 },
-  { id: "fresh-bloom", name: "Fresh Bloom", type: "Herbal face pack", price: 185 },
-  { id: "herbal-restore", name: "Herbal Restore Pack", type: "Hair pack", price: 185 },
-  { id: "crown-care", name: "Crown Care", type: "Hair pack", price: 185 },
+const defaultProducts = [
+  { id: "bloom-oil", name: "Bloom", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/bloom-oil.png", note: "Nourish · Soften · Shine" },
+  { id: "herbal-harmony", name: "Herbal Harmony", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/herbal-harmony-oil.png", note: "Balance · Nourish · Protect" },
+  { id: "root-revival", name: "Root Revival", type: "Hair oil", category: "hair-oil", price: 199, size: "100 ml", image: "assets/root-revival-oil.png", note: "Strengthen · Nourish · Revive" },
+  { id: "pure-glow", name: "Pure Glow", type: "Herbal face pack", category: "face-pack", price: 185, size: "100 g", image: "assets/pure-glow-face-pack.png", note: "Purify · Brighten · Revitalize" },
+  { id: "fresh-bloom", name: "Fresh Bloom", type: "Herbal face pack", category: "face-pack", price: 185, size: "100 g", image: "assets/fresh-bloom-face-pack.png", note: "Nourish · Hydrate · Rejuvenate" },
+  { id: "herbal-restore", name: "Herbal Restore Pack", type: "Hair pack", category: "hair-pack", price: 185, size: "100 g", image: "assets/herbal-restore-hair-pack.png", note: "Repair · Rejuvenate · Strengthen" },
+  { id: "crown-care", name: "Crown Care", type: "Hair pack", category: "hair-pack", price: 185, size: "100 g", image: "assets/crown-care-hair-pack.png", note: "Nourish · Strengthen · Revitalize" },
 ];
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(PRODUCT_IMAGES_DIR, { recursive: true });
 
 function loadOrders() {
   if (!fs.existsSync(ORDERS_FILE)) return [];
@@ -52,8 +56,59 @@ function loadOrders() {
   return saved;
 }
 
+function loadProducts() {
+  if (!fs.existsSync(PRODUCTS_FILE)) return defaultProducts.map((product) => ({ ...product }));
+  const saved = JSON.parse(fs.readFileSync(PRODUCTS_FILE, "utf8"));
+  if (!Array.isArray(saved)) {
+    throw new Error("Product storage must contain an array.");
+  }
+
+  const configuredProducts = defaultProducts.map((defaultProduct) => {
+    const savedProduct = saved.find((product) => product.id === defaultProduct.id);
+    if (
+      !savedProduct ||
+      typeof savedProduct.name !== "string" ||
+      savedProduct.name.trim().length < 1 ||
+      savedProduct.name.trim().length > 80 ||
+      !Number.isSafeInteger(savedProduct.price) ||
+      savedProduct.price < 1 ||
+      savedProduct.price > 1000000 ||
+      typeof savedProduct.image !== "string" ||
+      (!savedProduct.image.startsWith("assets/") && !/^\/product-images\/[0-9a-f-]+\.(png|jpe?g|webp)$/.test(savedProduct.image))
+    ) {
+      throw new Error(`Product storage contains invalid data for ${defaultProduct.id}.`);
+    }
+    return { ...defaultProduct, name: savedProduct.name, price: savedProduct.price, image: savedProduct.image };
+  });
+
+  const customProducts = saved.filter((product) => !defaultProducts.some((defaultProduct) => defaultProduct.id === product.id));
+  for (const product of customProducts) {
+    if (
+      typeof product.id !== "string" ||
+      !/^[-a-z0-9]+$/.test(product.id) ||
+      typeof product.name !== "string" ||
+      product.name.trim().length < 1 ||
+      product.name.trim().length > 80 ||
+      typeof product.type !== "string" ||
+      typeof product.category !== "string" ||
+      typeof product.size !== "string" ||
+      typeof product.note !== "string" ||
+      !Number.isSafeInteger(product.price) ||
+      product.price < 1 ||
+      product.price > 1000000 ||
+      typeof product.image !== "string" ||
+      (!product.image.startsWith("assets/") && !/^\/product-images\/[0-9a-f-]+\.(png|jpe?g|webp)$/.test(product.image))
+    ) {
+      throw new Error(`Product storage contains invalid data for ${String(product.id)}.`);
+    }
+  }
+  return [...configuredProducts, ...customProducts];
+}
+
 let orders = loadOrders();
+let products = loadProducts();
 let writeQueue = Promise.resolve();
+let productWriteQueue = Promise.resolve();
 const sessions = new Map();
 const loginAttempts = new Map();
 const orderAttempts = new Map();
@@ -67,6 +122,38 @@ function persistOrders() {
   });
   writeQueue = nextWrite.catch(() => {});
   return nextWrite;
+}
+
+function persistProducts(nextProducts) {
+  const snapshot = JSON.stringify(nextProducts, null, 2);
+  const temporaryFile = `${PRODUCTS_FILE}.${process.pid}.${crypto.randomUUID()}.tmp`;
+  return (async () => {
+    await fs.promises.writeFile(temporaryFile, snapshot, { encoding: "utf8", mode: 0o600 });
+    try {
+      await fs.promises.rename(temporaryFile, PRODUCTS_FILE);
+    } catch (error) {
+      await fs.promises.unlink(temporaryFile).catch(() => {});
+      throw error;
+    }
+  })();
+}
+
+function validateProductImage(dataUrl) {
+  const match = typeof dataUrl === "string"
+    ? dataUrl.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/)
+    : null;
+  if (!match) throw new HttpError(400, "Choose a PNG, JPEG, or WebP product image.");
+  const image = Buffer.from(match[2], "base64");
+  if (!image.length || image.length > MAX_PRODUCT_IMAGE_BYTES || image.toString("base64") !== match[2]) {
+    throw new HttpError(400, "The product image must be smaller than 4 MB.");
+  }
+  const isPng = match[1] === "png" && image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const isJpeg = match[1] === "jpeg" && image[0] === 255 && image[1] === 216 && image[2] === 255;
+  const isWebp = match[1] === "webp" &&
+    image.toString("ascii", 0, 4) === "RIFF" &&
+    image.toString("ascii", 8, 12) === "WEBP";
+  if (!isPng && !isJpeg && !isWebp) throw new HttpError(400, "The selected file is not a valid image.");
+  return { image, extension: match[1] === "jpeg" ? "jpg" : match[1] };
 }
 
 class HttpError extends Error {
@@ -86,7 +173,7 @@ function sendJson(response, status, value, headers = {}) {
   response.end(JSON.stringify(value));
 }
 
-function readJson(request) {
+function readJson(request, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
@@ -94,7 +181,7 @@ function readJson(request) {
     request.on("data", (chunk) => {
       if (tooLarge) return;
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         tooLarge = true;
         reject(new HttpError(413, "Request is too large."));
         return;
@@ -301,6 +388,31 @@ async function serveStatic(pathname, response) {
   response.end(contents);
 }
 
+async function serveProductImage(pathname, response) {
+  const match = pathname.match(/^\/product-images\/([0-9a-f-]+\.(?:png|jpe?g|webp))$/);
+  if (!match) throw new HttpError(404, "Image not found.");
+  let contents;
+  try {
+    contents = await fs.promises.readFile(path.join(PRODUCT_IMAGES_DIR, match[1]));
+  } catch (error) {
+    if (error.code === "ENOENT") throw new HttpError(404, "Image not found.");
+    throw error;
+  }
+  const extension = path.extname(match[1]).toLowerCase();
+  const contentType = extension === ".jpg" || extension === ".jpeg"
+    ? "image/jpeg"
+    : extension === ".webp"
+      ? "image/webp"
+      : "image/png";
+  response.writeHead(200, {
+    "Content-Type": contentType,
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+  });
+  response.end(contents);
+}
+
 async function handleRequest(request, response) {
   let pathname;
   try {
@@ -311,6 +423,14 @@ async function handleRequest(request, response) {
 
   if (pathname === "/api/health" && request.method === "GET") {
     return sendJson(response, 200, { ok: true });
+  }
+
+  if (pathname === "/api/products" && request.method === "GET") {
+    return sendJson(response, 200, { products });
+  }
+
+  if (pathname.startsWith("/product-images/") && request.method === "GET") {
+    return serveProductImage(pathname, response);
   }
 
   if (pathname === "/api/orders" && request.method === "POST") {
@@ -381,6 +501,138 @@ async function handleRequest(request, response) {
   if (pathname === "/api/admin/orders" && request.method === "GET") {
     requireAdmin(request);
     return sendJson(response, 200, { orders });
+  }
+
+  if (pathname === "/api/admin/products" && request.method === "GET") {
+    requireAdmin(request);
+    return sendJson(response, 200, { products });
+  }
+
+  if (pathname === "/api/admin/products" && request.method === "POST") {
+    checkSameOrigin(request);
+    requireAdmin(request);
+    const body = await readJson(request, MAX_PRODUCT_IMAGE_BYTES * 2);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new HttpError(400, "Product details must be sent as a JSON object.");
+    }
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const type = typeof body.type === "string" ? body.type.trim() : "";
+    const category = typeof body.category === "string" ? body.category.trim() : "";
+    const size = typeof body.size === "string" ? body.size.trim() : "";
+    const note = typeof body.note === "string" ? body.note.trim() : "";
+    if (name.length < 1 || name.length > 80) {
+      throw new HttpError(400, "Enter a product name between 1 and 80 characters.");
+    }
+    if (type.length < 1 || type.length > 80) {
+      throw new HttpError(400, "Enter a product type between 1 and 80 characters.");
+    }
+    if (!category || category.length > 40) {
+      throw new HttpError(400, "Enter a valid product category.");
+    }
+    if (size.length < 1 || size.length > 40) {
+      throw new HttpError(400, "Enter a size between 1 and 40 characters.");
+    }
+    if (note.length < 1 || note.length > 120) {
+      throw new HttpError(400, "Enter a product note between 1 and 120 characters.");
+    }
+    if (!Number.isSafeInteger(body.price) || body.price < 1 || body.price > 1000000) {
+      throw new HttpError(400, "Enter a whole-number price between ₹1 and ₹1,000,000.");
+    }
+    if (!body.imageData) throw new HttpError(400, "Choose a product picture.");
+
+    const validatedImage = validateProductImage(body.imageData);
+    const filename = `${crypto.randomUUID()}.${validatedImage.extension}`;
+    await fs.promises.writeFile(path.join(PRODUCT_IMAGES_DIR, filename), validatedImage.image, { flag: "wx", mode: 0o600 });
+
+    const baseId = name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 50) || "product";
+    let id = baseId;
+    let suffix = 2;
+    while (products.some((product) => product.id === id)) {
+      id = `${baseId}-${suffix}`;
+      suffix += 1;
+    }
+
+    const product = {
+      id,
+      name,
+      type,
+      category,
+      price: body.price,
+      size,
+      image: `/product-images/${filename}`,
+      note,
+    };
+    const create = productWriteQueue.then(async () => {
+      const updatedProducts = [...products, product];
+      await persistProducts(updatedProducts);
+      products = updatedProducts;
+      return product;
+    });
+    productWriteQueue = create.catch(() => {});
+    try {
+      const createdProduct = await create;
+      return sendJson(response, 201, { product: createdProduct });
+    } catch (error) {
+      await fs.promises.unlink(path.join(PRODUCT_IMAGES_DIR, filename)).catch(() => {});
+      throw error;
+    }
+  }
+
+  const productMatch = pathname.match(/^\/api\/admin\/products\/([a-z0-9-]+)$/);
+  if (productMatch && request.method === "PATCH") {
+    checkSameOrigin(request);
+    requireAdmin(request);
+    const body = await readJson(request, MAX_PRODUCT_IMAGE_BYTES * 2);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new HttpError(400, "Product details must be sent as a JSON object.");
+    }
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (name.length < 1 || name.length > 80) {
+      throw new HttpError(400, "Enter a product name between 1 and 80 characters.");
+    }
+    if (!Number.isSafeInteger(body.price) || body.price < 1 || body.price > 1000000) {
+      throw new HttpError(400, "Enter a whole-number price between ₹1 and ₹1,000,000.");
+    }
+    const currentProduct = products.find((entry) => entry.id === productMatch[1]);
+    if (!currentProduct) throw new HttpError(404, "Product not found.");
+
+    let image = currentProduct.image;
+    let imageFile;
+    if (body.imageData) {
+      const validatedImage = validateProductImage(body.imageData);
+      const filename = `${crypto.randomUUID()}.${validatedImage.extension}`;
+      await fs.promises.writeFile(path.join(PRODUCT_IMAGES_DIR, filename), validatedImage.image, { flag: "wx", mode: 0o600 });
+      image = `/product-images/${filename}`;
+      imageFile = filename;
+    }
+
+    const update = productWriteQueue.then(async () => {
+      const productIndex = products.findIndex((entry) => entry.id === productMatch[1]);
+      if (productIndex === -1) throw new HttpError(404, "Product not found.");
+      const updatedProduct = {
+        ...products[productIndex],
+        name,
+        price: body.price,
+        image: imageFile ? image : products[productIndex].image,
+      };
+      const updatedProducts = products.map((product, index) => index === productIndex ? updatedProduct : product);
+      await persistProducts(updatedProducts);
+      products = updatedProducts;
+      return updatedProduct;
+    });
+    productWriteQueue = update.catch(() => {});
+    try {
+      const product = await update;
+      return sendJson(response, 200, { product });
+    } catch (error) {
+      if (imageFile) await fs.promises.unlink(path.join(PRODUCT_IMAGES_DIR, imageFile)).catch(() => {});
+      throw error;
+    }
   }
 
   const statusMatch = pathname.match(/^\/api\/admin\/orders\/([0-9a-f-]+)$/i);
